@@ -1,0 +1,32 @@
+name: CI Pipeline
+
+on:
+  pull_request_target:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Log PR title
+        if: github.event_name == 'pull_request_target'
+        run: echo "Validating PR ${{ github.event.pull_request.title }}"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: pytest -v
+
+      - name: Build Docker image
+        run: docker build -t acme-ledger-api:latest .
